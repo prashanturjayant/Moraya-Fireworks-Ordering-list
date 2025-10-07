@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> मोरया फायरवर्क्स - Morya Fireworks
+फटाक्यांची यादी व ऑर्डर - Firecracker Rate Sheet and Order Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+        }
+        /* १. मुख्य शीर्षक (H1) मोठे केले */
+        h1 {
+            color: #d9534f;
+            text-align: center;
+            border-bottom: 2px solid #d9534f;
+            padding-bottom: 10px;
+            font-size: 2.5em; /* आकार 2.5 पट वाढवला */
+        }
+        /* २. उप-शीर्षक (.list-heading) मोठे केले */
+        .list-heading { 
+            color: #d9534f; 
+            text-align: center; 
+            border-bottom: 2px solid #d9534f; 
+            padding-bottom: 10px;
+            font-size: 1.8em; /* आकार 1.8 पट वाढवला */
+            font-weight: bold; 
+            margin-top: 20px; 
+        }
+        
+        table {
+            width: 50%; /* रुंदी 50% ठेवली */
+            border-collapse: collapse;
+            table-layout: auto; /* कॉलमची रुंदी मजकूरानुसार आपोआप ऍडजस्ट होईल */
+            margin: 20px auto; /* टेबल मध्यभागी (Center) करण्यासाठी 'margin: 0 auto;' केले */
+            background-color: #ffffff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        /* वस्तूच्या नावाचा कॉलम (आता दुसरा कॉलम आहे) डावीकडे सरकवला */
+        table th:nth-child(2),
+        table td:nth-child(2) {
+            text-align: left;
+        }
+        
+        th {
+            background-color: #5cb85c;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        input[type="number"] {
+            width: 50px;
+            padding: 5px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .total-section {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e0f7fa;
+            border: 1px solid #00bcd4;
+            border-radius: 5px;
+        }
+        .total-section h2 {
+            margin: 0;
+            color: #00bcd4;
+        }
+        .order-button {
+            display: block;
+            width: 250px;
+            margin: 20px auto;
+            padding: 15px;
+            background-color: #ff9800; /* Orange color */
+            color: white;
+            text-align: center;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .order-button:hover {
+            background-color: #fb8c00;
+        }
+    </style>
+</head>
+<body>
+
+    <h1> 💥 मोरया फायरवर्क्स 💥</h1>
+<h2 class="list-heading">🎇 फटाक्यांची यादी व ऑर्डर 🎇</h2>
+
+
+    <table>
+        <thead>
+            <tr>
+                <th>Sr.No.</th>
+                <th>वस्तूचे नाव (Name)</th> 
+                <th>Rate (₹)</th>
+                <th>QTY</th>
+                <th>Total (₹)</th>
+            </tr>
+        </thead>
+        <tbody id="price-list-body">
+            </tbody>
+    </table>
+
+    <div class="total-section">
+        <h2>एकूण किंमत (Grand Total): ₹ <span id="grand-total">0</span></h2>
+    </div>
+    
+    <a href="javascript:void(0);" class="order-button" onclick="generateOrderLink()">💥 ऑर्डर WhatsApp वर पाठवा 💥</a>
+
+    <script>
+        // फटाक्यांची यादी (दुरुस्त केलेला डेटा) 
+        const fireworks = [
+            // स्वरूप: "English Name - (मराठी नाव)"
+            { id: 1, name: "Sparker Chandra (चंद्रा १०० सुरसुरी/ १ पॅकेट )", rate: 100 },
+            { id: 2, name: "7cm Plain Sparker (७cm साधी सुरसुरी)", rate: 20 },
+            { id: 3, name: "7cm Red/Green Sparker (७cm रंगीत सुरसुरी)", rate: 25 },
+            { id: 4, name: "12cm Plain Sparker (१२cm साधी सुरसुरी)", rate: 30 },
+            { id: 5, name: "12cm Red/ Green Sparker (१२cm रंगीत सुरसुरी)", rate: 40 },
+            { id: 6, name: "15cm Plain Sparker (१५cm साधी सुरसुरी)", rate: 60 },
+            { id: 7, name: "15cm (50-50) Sparker (१५cm मिक्स रंगीत सुरसुरी)", rate: 80 },
+            { id: 8, name: "30cm Plain Sparker RS (३०cm साधी सुरसुरी)", rate: 60 },
+            { id: 9, name: "30cm Red & Green Sparker RS (३०cm रंगीत सुरसुरी)", rate: 80 },
+            { id: 10, name: "50cm Sparker Classic (५०cm क्लासिक सुरसुरी)", rate: 200 },
+            { id: 11, name: "Ring Cap RASHI (रिंग कॅप)", rate: 10 },
+            { id: 12, name: "Banduk for Ring Cap Small (छोटी रिंग कॅप बंदूक)", rate: 60 },
+            { id: 13, name: "Banduk for Ring Cap Big (मोठी रिंग कॅप बंदूक)", rate: 80 },
+            { id: 14, name: "P77 Banduk for Roll cap (रोल कॅप बंदूक)", rate: 60 },
+            { id: 15, name: "Roll Cap (10 Roll Packet) (रोल कॅप पाकीट)", rate: 70 },
+            { id: 16, name: "Supreme Big Spinner (सुप्रीम big भुईचक्कर)", rate: 120 },
+            { id: 17, name: "Vignesh Prabhu Special Spinner (विग्नेश स्पेशल भुईचक्कर)", rate: 160 },
+            { id: 18, name: "Shivaram Special Spinner (शिवराम स्पेशल भुईचक्कर)", rate: 220 },
+            { id: 19, name: "Shivaram Delux Spinner (शिवराम डीलक्स भुईचक्कर)", rate: 260 },
+            { id: 20, name: "Flower Pot Special Jeyms (जेम्स स्पेशल फुलझाड)", rate: 120 },
+            { id: 21, name: "Flower Pot Ashoka Kamakshi (कामाक्षी अशोका फुलझाड)", rate: 220 },
+            { id: 22, name: "Color Kotti SIVAN (सिवान कलर कोठी)", rate: 320 },
+            { id: 23, name: "Color Kotti Vignesh Prabhu (विग्नेश कलर कोठी)", rate: 350 },
+            { id: 24, name: "Color Kotti Delux Vignesh Prabhu (विग्नेश डीलक्स कोठी)", rate: 450 },
+            { id: 25, name: "Tim-Tim Mini Pearl (मिनी पर्ल मटका फुलझाड )", rate: 220 },
+            { id: 26, name: "Tim-Tim 2 in 1 (2-इन-1 पर्ल मटका फुलझाड)", rate: 450 },
+            { id: 27, name: "Supreme Balle Balle Multicolor FP (सुप्रीम मल्टीकलर फुलझाड)", rate: 250 },
+            { id: 28, name: "PIPE 2 Inch (पाईप 2 इंच)", rate: 80 },
+            { id: 29, name: "3.5 Inch pipe 2pcs. VAISHNAVI (पाईप ३ इंच 2 नग)", rate: 700 },
+            { id: 30, name: "4 Inch pipe 2pcs. 4K GYPSY (पाईप ४ इंच 2 नग)", rate: 900 },
+            { id: 31, name: "12 Shot crackling SRM (12 शॉट क्रॅकलाइन)", rate: 250 },
+            { id: 32, name: "15 Shot Color Sarvam (15 शॉट )", rate: 350 },
+            { id: 33, name: "25 Shot Crackling Sivakashi (25 शॉट क्रॅकलाइन)", rate: 350 },
+            { id: 34, name: "25 Shot Color Supreme Jolly (25 शॉट सुप्रीम )", rate: 550 },
+            { id: 35, name: "30 Shot Sivakashi (30 शॉट सिवाकाशी )", rate: 550 },
+            { id: 36, name: "30 Shot Sarvam (30 शॉट सर्वम )", rate: 750 },
+            { id: 37, name: "50 Shot Anil (50 शॉट)", rate: 1100 },
+            { id: 38, name: "60 Shot Sarvam (60 शॉट)", rate: 1100 },
+            { id: 39, name: "100 Shot Sarvam (100 शॉट)", rate: 2300 },
+            { id: 40, name: "Rocket Bomb (रॉकेट बॉम्ब )", rate: 120 },
+            { id: 41, name: "Lunic Rocket (ल्युनिक रॉकेट)", rate: 180 },
+            { id: 42, name: "2 Sound Rocket (2 साऊंड रॉकेट)", rate: 200 },
+            { id: 43, name: "3 Sound Rocket (3 साऊंड रॉकेट)", rate: 250 },
+            { id: 44, name: "Whistling Rocket (शिट्टी रॉकेट)", rate: 350 },
+            { id: 45, name: "Standard Rohini Rocket (स्टॅंडर्ड रोहिणी रॉकेट)", rate: 420 },
+            { id: 46, name: "Anil Whistling Rocket (अनिल शिट्टी रॉकेट)", rate: 450 },
+            { id: 47, name: "Bidi Bomb (बिडी बॉम्ब)", rate: 15 },
+            { id: 48, name: "Parrot 3.5\" (पॅरोट 3.5 इंच)", rate: 15 },
+            { id: 49, name: "Hulk Bomb 4\" (हल्क बॉम्ब 4 इंच)", rate: 25 },
+            { id: 50, name: "2 sound cracker (2 bar) (2 साऊंड फटाका)", rate: 40 },
+            { id: 51, name: "3 sound cracker (3 bar) (3 साऊंड फटाका)", rate: 50 },
+            { id: 52, name: "Himalayan 5\" bomb (5 इंच हिमालयन बॉम्ब )", rate: 60 },
+            { id: 53, name: "Tiger Sutali Bomb (टायगर सुतळी बॉम्ब)", rate: 200 },
+            { id: 54, name: "Saddam Sutali Bomb (सद्दाम सुतळी बॉम्ब)", rate: 100 },
+            { id: 55, name: "Bijli Crackers 100pcs. Vishal Turkey (सुट्टे लवंगी फटाके पॅकेट )", rate: 70 },
+            { id: 56, name: "28 Chorsa Taj Lad (28 फटाके लड)", rate: 25 },
+            { id: 57, name: "28 Giant Taj Lad (28 जाईंट फटाके लड)", rate: 35 },
+            { id: 58, name: "Oswal Delux Eagle (ओसवाल डीलक्स ईगल लड)", rate: 80 },
+            { id: 59, name: "36 Delux (36 डीलक्स लड)", rate: 100 },
+            { id: 60, name: "Oswal Sher Shikar Delux (ओसवाल शेर शिकार डीलक्स लड)", rate: 160 },
+            { id: 61, name: "1000 Lad Kavya (1000 फटाका लड)", rate: 250 },
+            { id: 62, name: "1000 Lad Blast (1000 फटाका ब्लास्ट लड)", rate: 350 },
+            { id: 63, name: "2000 Lad Kavya (2000 फटाका लड)", rate: 500 },
+            { id: 64, name: "5000 Lad Kavya (5000 फटाका लड)", rate: 1000 },
+            // 🛑 ही एंट्री दुरुस्त केली आहे. (Missing " and : were causing syntax error)
+            { id: 65, name: "Pop up (पॉप अप) - १ बॉक्स ५० पॅकेट", rate: 350 }, 
+            { id: 66, name: "Pop up (पॉप अप) - सिंगल पॅकेट ", rate: 10 }, 
+            { id: 67, name: "Nag-goli (10 box) (नाग गोळी १० पॅकेट )", rate: 30 },
+            { id: 68, name: "Parachute (पॅराशूट)", rate: 40 },
+            { id: 69, name: "Baby Lace Small (बेबी लेस छोटी)", rate: 60 },
+            { id: 70, name: "Delux Lace Big (डीलक्स लेस मोठी)", rate: 100 },
+            { id: 71, name: "Jee Boom Baa (जी बूम बा)", rate: 120 },
+            { id: 72, name: "Kit-Kat Small Shri Varsha (तडतडी लहान)", rate: 40 },
+            { id: 73, name: "Kit-Kat Big Sarojini (तडतडी मोठी)", rate: 80 },
+            { id: 74, name: "Butterfly Sathiem (बटरफ्लाय सॅथियम)", rate: 220 },
+            { id: 75, name: "Spinner Fancy (फॅन्सी भुईचक्कर)", rate: 150 },
+            { id: 76, name: "Anil 5 ka dum (अनिल ५ का दम शॉट )", rate: 260 },
+            { id: 77, name: "Peacock Jaya Rubi Small (मोर पिसारा शॉवर लहान)", rate: 350 },
+            { id: 78, name: "Peacock Jaya Rubi Big (मोर पिसारा शॉवर मोठा)", rate: 550 },
+            { id: 79, name: "Golden Duck Shower (गोल्डन डक शॉवर)", rate: 520 }
+        ];
+
+
+        const tableBody = document.getElementById('price-list-body');
+        const grandTotalElement = document.getElementById('grand-total');
+
+        // 1. Table Data Rendering
+        fireworks.forEach(item => {
+            const row = tableBody.insertRow();
+            row.innerHTML = `
+                <td>${item.id}</td>
+                <td>${item.name}</td> 
+                <td data-rate="${item.rate}" class="rate-cell">${item.rate}</td>
+                <td><input type="number" value="0" min="0" data-id="${item.id}" onchange="calculateTotal()" oninput="calculateTotal()"></td>
+                <td id="subtotal-${item.id}">0</td> 
+            `;
+        });
+
+        // 2. Calculation Function 
+        function calculateTotal() {
+            let grandTotal = 0;
+            const rows = tableBody.getElementsByTagName('tr');
+
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                // Rate cells[2] मध्ये आहे.
+                const rate = parseInt(row.querySelector('.rate-cell').getAttribute('data-rate'));
+                const qtyInput = row.querySelector('input[type="number"]');
+                const qty = parseInt(qtyInput.value) || 0; 
+
+                const subtotal = rate * qty;
+                row.querySelector(`#subtotal-${qtyInput.getAttribute('data-id')}`).textContent = subtotal;
+                grandTotal += subtotal;
+            }
+
+            grandTotalElement.textContent = grandTotal;
+        }
+
+        // 3. WhatsApp Order Generation
+        function generateOrderLink() {
+            let orderDetails = "\n*माझी फटाक्यांची ऑर्डर* 💥\n\n";
+            let totalQty = 0;
+            const rows = tableBody.getElementsByTagName('tr');
+
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                // Name cells[1] मध्ये आहे.
+                const itemName = row.cells[1].textContent; 
+                const qtyInput = row.querySelector('input[type="number"]');
+                const qty = parseInt(qtyInput.value) || 0;
+
+                if (qty > 0) {
+                    // Subtotal cells[4] मध्ये आहे.
+                    const subtotal = row.cells[4].textContent; 
+                    orderDetails += `${qty} x ${itemName} (₹ ${subtotal})\n`;
+                    totalQty += qty;
+                }
+            }
+
+            const grandTotal = grandTotalElement.textContent;
+            
+            if (totalQty === 0) {
+                alert("कृपया ऑर्डर देण्यासाठी किमान एक फटाका निवडा.");
+                return;
+            }
+
+            orderDetails += "\n*------------------------------------*\n";
+            orderDetails += `*एकूण किंमत (Total): ₹ ${grandTotal}*`;
+            orderDetails += "\n*------------------------------------*\n";
+            orderDetails += "धन्यवाद! कृपया ऑर्डर ची खात्री करा.";
+
+            // WhatsApp link with the order details
+            const whatsappNumber = "919158488944"; // <- येथे तुमचा WhatsApp नंबर (देश कोडसह) टाका
+            const whatsappURL = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(orderDetails)}`;
+            
+            // Open the WhatsApp chat window
+            window.open(whatsappURL, '_blank');
+        }
+
+        // Initial calculation on load
+        calculateTotal(); 
+    </script>
+</body>
+</html>
